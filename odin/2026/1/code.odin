@@ -1,6 +1,9 @@
 package aoc
 
 import "core:fmt"
+import "core:strconv"
+import "core:strings"
+import "core:slice"
 import "../../utils"
 
 TestCase :: struct {
@@ -10,12 +13,56 @@ TestCase :: struct {
 
 part_1 :: proc(s: string) -> int {
     res := 0
-    return res
+    m := make(map[int]int)
+    defer delete(m)
+    for line in strings.split_lines(s) {
+        item, ok := strconv.parse_int(line)
+        if item in m {
+            m[item] += 1
+        } else {
+            m[item] = 1
+        }
+    }
+    Item :: struct {
+        id: int,
+        count: int,
+    }
+    items := make([dynamic]Item)
+    defer delete(items)
+    for k, v in m {
+        append(&items, Item{k, v})
+    }
+    slice.sort_by(items[:], proc(i, j: Item) -> bool{
+        return i.count > j.count
+    })
+    return items[0].id * items[1].id * items[2].id
 }
 
 part_2 :: proc(s: string) -> int {
     res := 0
-    return res
+    m := make(map[int]int)
+    defer delete(m)
+    for line in strings.split_lines(s) {
+        item, ok := strconv.parse_int(line)
+        if item in m {
+            m[item] += 1
+        } else {
+            m[item] = 1
+        }
+    }
+    Item :: struct {
+        id: int,
+        count: int,
+    }
+    items := make([dynamic]Item)
+    defer delete(items)
+    for k, v in m {
+        append(&items, Item{k, v})
+    }
+    slice.sort_by(items[:], proc(i, j: Item) -> bool{
+        return i.count < j.count
+    })
+    return items[0].id * items[1].id * items[2].id
 }
 
 main :: proc() {
@@ -23,7 +70,29 @@ main :: proc() {
 
     // p1
     tests := [?]TestCase{
-        // TestCase{"(())", 0},
+        TestCase{"""
+57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76
+""", 186276},
     }
     for test in tests {
         result := part_1(test.data)
@@ -37,7 +106,29 @@ main :: proc() {
 
     // p2
     tests2 := [?]TestCase{
-        // TestCase{")", 1},
+        TestCase{"""
+57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76
+""", 193050},
     }
     for test in tests2 {
         result := part_2(test.data)
