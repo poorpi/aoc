@@ -1,6 +1,8 @@
 package aoc
 
 import "core:fmt"
+import "core:strings"
+import "core:slice"
 import "../../utils"
 
 TestCase :: struct {
@@ -8,13 +10,67 @@ TestCase :: struct {
     result: int,
 }
 
+pattern :: "roygbv"
+
 part_1 :: proc(s: string) -> int {
     res := 0
+    cur := 0
+    for c in s {
+        next_index := strings.index_rune(pattern, c)
+        offset := next_index - cur
+        if offset <= 0 {
+            offset += len(pattern)
+        }
+        res += offset
+        cur = next_index
+    }
     return res
+}
+/*
+r o y g b v
+
+o -> d
+y -> e
+g -> f
+b -> g
+v -> h
+r -> i
+*/
+
+rearrange :: proc(s: string) -> string {
+    ss := s
+    ok : bool
+    ss, ok = strings.replace_all(ss, "o", "d")
+    ss, ok = strings.replace_all(ss, "y", "e")
+    ss, ok = strings.replace_all(ss, "g", "f")
+    ss, ok = strings.replace_all(ss, "b", "g")
+    ss, ok = strings.replace_all(ss, "v", "h")
+    ss, ok = strings.replace_all(ss, "r", "i")
+    chars := transmute([]u8)strings.clone(ss)
+    slice.reverse_sort(chars)
+    ss = string(chars)
+    ss, ok = strings.replace_all(ss, "i", "r")
+    ss, ok = strings.replace_all(ss, "h", "v")
+    ss, ok = strings.replace_all(ss, "g", "b")
+    ss, ok = strings.replace_all(ss, "f", "g")
+    ss, ok = strings.replace_all(ss, "e", "y")
+    ss, ok = strings.replace_all(ss, "d", "o")
+    return ss
 }
 
 part_2 :: proc(s: string) -> int {
+    ss := rearrange(s)
     res := 0
+    cur := 0
+    for c in ss {
+        next_index := strings.index_rune(pattern, c)
+        offset := next_index - cur
+        if offset <= 0 {
+            offset += len(pattern)
+        }
+        res += offset
+        cur = next_index
+    }
     return res
 }
 
@@ -23,7 +79,9 @@ main :: proc() {
 
     // p1
     tests := [?]TestCase{
-        // TestCase{"(())", 0},
+        TestCase{"roygbv", 11},
+        TestCase{"vbgyor", 30},
+        TestCase{"vvvvvv", 35},
     }
     for test in tests {
         result := part_1(test.data)
@@ -37,7 +95,9 @@ main :: proc() {
 
     // p2
     tests2 := [?]TestCase{
-        // TestCase{")", 1},
+        TestCase{"vrvbvg", 33},
+        TestCase{"groovyyoyo", 55},
+        TestCase{"roygbvroygbvroygbv", 103},
     }
     for test in tests2 {
         result := part_2(test.data)
